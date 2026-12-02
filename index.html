@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; connect-src https://mkqshzbjexwikduewvgw.supabase.co; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Connect to Pattern Drill</title><script type="module" src="./consent.js"></script>
+</head><body><main><h1>Connect to Pattern Drill</h1>
+<p id="status" role="status">Checking request…</p>
+<form id="login" hidden><label>Email <input id="email" type="email" autocomplete="email" required></label> <button>Send sign-in link</button></form>
+<section id="review" hidden><h2>Review access</h2><dl><dt>Client</dt><dd id="client"></dd><dt>Signed in as</dt><dd id="account"></dd><dt>Requested permissions</dt><dd id="scope"></dd><dt>Redirect URI</dt><dd id="destination"></dd></dl>
+<button id="approve">Allow</button> <button id="deny">Deny</button></section>
+<noscript>Enable JavaScript to review the connector request.</noscript></main></body></html>
