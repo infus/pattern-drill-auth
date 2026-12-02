@@ -28,30 +28,14 @@ function fail() {
   el('review').hidden = el('login').hidden = true;
   status('Cannot complete this request. Restart from your connector in Claude.');
 }
-let email;
 el('login').onsubmit = async event => {
   event.preventDefault();
-  email = el('email').value.trim();
   el('login').hidden = true;
   try {
-    await api('/otp', { email, create_user: true });
-    status('Check your email for the sign-in code and type it here. It works on any device.');
-    el('verify').hidden = false;
-    el('code').focus();
+    const back = 'https://infus.github.io/pattern-drill-auth/?authorization_id=' + encodeURIComponent(id);
+    await api('/otp?redirect_to=' + encodeURIComponent(back), { email: el('email').value.trim(), create_user: true });
+    status('Check your email and tap the sign-in link. It works on any device or browser within an hour.');
   } catch { fail(); }
-};
-el('verify').onsubmit = async event => {
-  event.preventDefault();
-  el('verify').hidden = true;
-  try {
-    token = (await api('/verify', { type: 'email', email, token: el('code').value.replace(/\s/g, '') })).access_token;
-    if (!token) throw new Error('No session');
-    await review();
-  } catch {
-    status('That code did not work. Check the newest email and try again.');
-    el('code').value = '';
-    el('verify').hidden = false;
-  }
 };
 async function review() {
   const detail = await api(endpoint());
@@ -71,7 +55,14 @@ async function review() {
 function start() {
   if (window.top !== window.self) return fail();
   if (!validId(id)) return fail();
-  status('Sign in to review the connector request.');
+  const hash = new URLSearchParams(location.hash.slice(1));
+  history.replaceState(null, '', location.pathname + location.search);
+  if (hash.get('access_token')) {
+    token = hash.get('access_token');
+    return review().catch(fail);
+  }
+  if (hash.get('error')) status('That sign-in link expired or was already used. Send a new one.');
+  else status('Sign in to review the connector request.');
   el('login').hidden = false;
 }
 start();
