@@ -1,8 +1,6 @@
 // Direct Supabase Auth REST calls; no third-party script or persistent session.
 const auth = 'https://mkqshzbjexwikduewvgw.supabase.co/auth/v1';
 const apiKey = 'sb_publishable_JDk5OQDFBldXPtCncDjafg_KrtXLguW';
-const page = 'https://infus.github.io/pattern-drill-auth/';
-const pending = 'pattern-drill:pending-link';
 const el = id => document.getElementById(id);
 const status = text => { el('status').textContent = text; };
 const params = new URL(location.href).searchParams;
@@ -18,7 +16,6 @@ async function api(path, body) {
   if (!res.ok) throw new Error('Auth request failed');
   return res.json();
 }
-const b64 = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
 const endpoint = () => `/oauth/authorizations/${id}`;
 function redirect(url) {
   const dst = new URL(url);
@@ -29,33 +26,34 @@ function redirect(url) {
 function fail() {
   token = undefined;
   el('review').hidden = el('login').hidden = true;
-  status('Cannot complete this request. Restart from your connector and open the newest email in this browser.');
+  status('Cannot complete this request. Restart from your connector in Claude.');
 }
+let email;
 el('login').onsubmit = async event => {
   event.preventDefault();
+  email = el('email').value.trim();
   el('login').hidden = true;
   try {
-    const verifier = b64(crypto.getRandomValues(new Uint8Array(48)));
-    const challenge = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier)));
-    localStorage.setItem(pending, JSON.stringify({ id, verifier, expires: Date.now() + 15*60_000 }));
-    await api('/otp?redirect_to=' + encodeURIComponent(page), { email: el('email').value.trim(), code_challenge: challenge, code_challenge_method: 's256' });
-    status('Check your email. Open the sign-in link in this browser within 15 minutes.');
+    await api('/otp', { email, create_user: true });
+    status('Check your email for the sign-in code and type it here. It works on any device.');
+    el('verify').hidden = false;
+    el('code').focus();
   } catch { fail(); }
 };
-async function start() {
-  if (window.top !== window.self) return fail();
-  if (!params.has('code')) {
-    if (!validId(id)) return fail();
-    status('Sign in to review the connector request.');
-    el('login').hidden = false;
-    return;
+el('verify').onsubmit = async event => {
+  event.preventDefault();
+  el('verify').hidden = true;
+  try {
+    token = (await api('/verify', { type: 'email', email, token: el('code').value.replace(/\s/g, '') })).access_token;
+    if (!token) throw new Error('No session');
+    await review();
+  } catch {
+    status('That code did not work. Check the newest email and try again.');
+    el('code').value = '';
+    el('verify').hidden = false;
   }
-  history.replaceState(null, '', location.pathname);
-  const request = JSON.parse(localStorage.getItem(pending));
-  localStorage.removeItem(pending);
-  if (!request || !validId(request.id) || request.expires < Date.now()) return fail();
-  id = request.id;
-  token = (await api('/token?grant_type=pkce', { auth_code: params.get('code'), code_verifier: request.verifier })).access_token;
+};
+async function review() {
   const detail = await api(endpoint());
   if (detail.redirect_url) return redirect(detail.redirect_url);
   el('client').textContent = detail.client.name;
@@ -70,4 +68,10 @@ async function start() {
     catch { fail(); }
   };
 }
-start().catch(fail);
+function start() {
+  if (window.top !== window.self) return fail();
+  if (!validId(id)) return fail();
+  status('Sign in to review the connector request.');
+  el('login').hidden = false;
+}
+start();

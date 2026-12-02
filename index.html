@@ -6,7 +6,8 @@
 <title>Connect to Pattern Drill</title><script type="module" src="./consent.js"></script>
 </head><body><main><h1>Connect to Pattern Drill</h1>
 <p id="status" role="status">Checking request…</p>
-<form id="login" hidden><label>Email <input id="email" type="email" autocomplete="email" required></label> <button>Send sign-in link</button></form>
+<form id="login" hidden><label>Email <input id="email" type="email" autocomplete="email" required></label> <button>Email me a code</button></form>
+<form id="verify" hidden><label>Code <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="12" required></label> <button>Sign in</button></form>
 <section id="review" hidden><h2>Review access</h2><dl><dt>Client</dt><dd id="client"></dd><dt>Signed in as</dt><dd id="account"></dd><dt>Requested permissions</dt><dd id="scope"></dd><dt>Redirect URI</dt><dd id="destination"></dd></dl>
 <button id="approve">Allow</button> <button id="deny">Deny</button></section>
 <noscript>Enable JavaScript to review the connector request.</noscript></main></body></html>
