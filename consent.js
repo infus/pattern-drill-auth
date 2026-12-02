@@ -28,12 +28,17 @@ function fail() {
   el('review').hidden = el('login').hidden = true;
   status('Cannot complete this request. Restart from your connector in Claude.');
 }
+const back = () => 'https://infus.github.io/pattern-drill-auth/?authorization_id=' + encodeURIComponent(id);
+el('apple').onclick = () => {
+  el('login').hidden = true;
+  status('Opening Apple sign-in…');
+  location.assign(`${auth}/authorize?provider=apple&redirect_to=${encodeURIComponent(back())}`);
+};
 el('login').onsubmit = async event => {
   event.preventDefault();
   el('login').hidden = true;
   try {
-    const back = 'https://infus.github.io/pattern-drill-auth/?authorization_id=' + encodeURIComponent(id);
-    await api('/otp?redirect_to=' + encodeURIComponent(back), { email: el('email').value.trim(), create_user: true });
+    await api('/otp?redirect_to=' + encodeURIComponent(back()), { email: el('email').value.trim(), create_user: true });
     status('Check your email and tap the sign-in link. It works on any device or browser within an hour.');
   } catch { fail(); }
 };
@@ -61,7 +66,7 @@ function start() {
     token = hash.get('access_token');
     return review().catch(fail);
   }
-  if (hash.get('error')) status('That sign-in link expired or was already used. Send a new one.');
+  if (hash.get('error')) status(/signup|not allowed/i.test(hash.get('error_description') || '') ? 'This Apple ID is not allowed to sign in yet.' : 'That sign-in link expired or was already used. Try again.');
   else status('Sign in to review the connector request.');
   el('login').hidden = false;
 }

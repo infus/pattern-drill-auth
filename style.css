@@ -62,3 +62,6 @@ dt { color: var(--secondary); }
 dd { margin: 1px 0 10px; }
 dd:last-child { margin-bottom: 0; }
 footer { font-size: .8125rem; color: var(--secondary); }
+button.apple { background: #000; color: #fff; }
+.or { text-align: center; color: var(--secondary, #8e8e93); font-size: .9em; margin: 14px 0 6px; }
+@media (prefers-color-scheme: dark) { button.apple { background: #fff; color: #000; } }
