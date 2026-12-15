@@ -25,22 +25,38 @@ function redirect(url) {
 }
 function fail() {
   token = undefined;
-  el('review').hidden = el('login').hidden = true;
+  el('review').hidden = el('login').hidden = el('pw').hidden = true;
   status('Cannot complete this request. Restart from your connector in Claude.');
 }
 const back = () => 'https://infus.github.io/pattern-drill-auth/?authorization_id=' + encodeURIComponent(id);
 el('apple').onclick = () => {
-  el('login').hidden = true;
+  el('login').hidden = el('pw').hidden = true;
   status('Opening Apple sign-in…');
   location.assign(`${auth}/authorize?provider=apple&redirect_to=${encodeURIComponent(back())}`);
 };
 el('login').onsubmit = async event => {
   event.preventDefault();
-  el('login').hidden = true;
+  el('login').hidden = el('pw').hidden = true;
   try {
     await api('/otp?redirect_to=' + encodeURIComponent(back()), { email: el('email').value.trim(), create_user: true });
     status('Check your email and tap the sign-in link. It works on any device or browser within an hour.');
   } catch { fail(); }
+};
+el('pwlogin').onsubmit = async event => {
+  event.preventDefault();
+  el('login').hidden = el('pw').hidden = true;
+  status('Signing in…');
+  try {
+    const res = await api('/token?grant_type=password', { email: el('pwemail').value.trim(), password: el('password').value });
+    el('password').value = '';
+    token = res.access_token;
+    await review();
+  } catch {
+    token = undefined;
+    el('password').value = '';
+    status('Wrong email or password.');
+    el('login').hidden = el('pw').hidden = false;
+  }
 };
 async function review() {
   const detail = await api(endpoint());
@@ -68,6 +84,6 @@ function start() {
   }
   if (hash.get('error')) status(/signup|not allowed/i.test(hash.get('error_description') || '') ? 'This Apple ID is not allowed to sign in yet.' : 'That sign-in link expired or was already used. Try again.');
   else status('Sign in to review the connector request.');
-  el('login').hidden = false;
+  el('login').hidden = el('pw').hidden = false;
 }
 start();

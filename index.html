@@ -23,6 +23,16 @@
       <input id="email" type="email" autocomplete="email" required>
       <button>Email me a sign-in link</button>
     </form>
+    <details id="pw" hidden>
+      <summary>Sign in with a password (app reviewers)</summary>
+      <form id="pwlogin">
+        <label for="pwemail">Email address</label>
+        <input id="pwemail" type="email" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+        <button>Sign in</button>
+      </form>
+    </details>
     <section id="review" hidden aria-labelledby="request">
       <h2 id="request"><span id="client"></span> wants access to your Pattern Drill account</h2>
       <dl>
